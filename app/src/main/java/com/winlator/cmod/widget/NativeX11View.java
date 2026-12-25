@@ -130,7 +130,7 @@ public final class NativeX11View extends XServerRendererView implements SurfaceH
                 if (destroyed || handle == 0 || ready) return;
                 String error = nativeError(handle);
                 if (!error.isEmpty()) {
-                    com.winlator.cmod.core.DiagLog.e("LudashiX11", error);
+                    android.util.Log.e("LudashiX11", error);
                     android.widget.Toast.makeText(getContext(), "Native X11: " + error,
                             android.widget.Toast.LENGTH_LONG).show();
                     ready = true;
@@ -138,17 +138,16 @@ public final class NativeX11View extends XServerRendererView implements SurfaceH
                     return;
                 }
                 if (started && nativeStartupContent(handle)) {
-                    com.winlator.cmod.core.DiagLog.i("LudashiX11", "startup content ready after " + (startupTicks / 10) + "s backend=" + getBackendName());
+                    android.util.Log.i("LudashiX11", "startup content ready after " + (startupTicks / 10) + "s backend=" + getBackendName());
                     ready = true;
                     if (readyCallback != null) readyCallback.run();
                     return;
                 }
                 if ((startupTicks % 20) == 0) {
-                    com.winlator.cmod.core.DiagLog.i("LudashiX11", "startupCheck t=" + (startupTicks / 10) + "s started=" + started
+                    android.util.Log.i("LudashiX11", "startupCheck t=" + (startupTicks / 10) + "s started=" + started
                             + " backend=" + getBackendName() + " content=" + (started && nativeStartupContent(handle)));
                     if (startupTicks > 0 && (startupTicks % 100) == 0) {
-                        com.winlator.cmod.core.DiagLog.dumpProcSnapshot("t=" + (startupTicks / 10) + "s");
-                    }
+                        }
                     if (startupTicks == 20) probeX11Socket();
                 }
                 startupTicks++;
@@ -166,9 +165,7 @@ public final class NativeX11View extends XServerRendererView implements SurfaceH
     public NativeX11View(Context context, XServer inputProxy, boolean validationEnabled,
                          String driverPath, String libraryName, String nativeLibDir, int presentMode, boolean swapRB, int backend, int displayXFlags) {
         super(context, inputProxy);
-        com.winlator.cmod.core.DiagLog.init(context);
-        nativeSetLogFile(com.winlator.cmod.core.DiagLog.getPath());
-        com.winlator.cmod.core.DiagLog.i("LudashiX11", "NativeX11View ctor backend=" + (backend == 2 ? "DisplayX" : backend == 1 ? "EGL" : "Vulkan")
+        android.util.Log.i("LudashiX11", "NativeX11View ctor backend=" + (backend == 2 ? "DisplayX" : backend == 1 ? "EGL" : "Vulkan")
                 + " size=" + inputProxy.screenInfo.width + "x" + inputProxy.screenInfo.height
                 + " driverPath=" + driverPath + " lib=" + libraryName);
         this.backend = backend == 1 || backend == 2 ? backend : 0;
@@ -271,10 +268,10 @@ public final class NativeX11View extends XServerRendererView implements SurfaceH
             android.net.LocalSocketAddress addr = new android.net.LocalSocketAddress(
                     sock.getAbsolutePath(), android.net.LocalSocketAddress.Namespace.FILESYSTEM);
             s.connect(addr);
-            com.winlator.cmod.core.DiagLog.i("LudashiX11", "LocalSocket self-probe connected path=" + sock.getAbsolutePath());
+            android.util.Log.i("LudashiX11", "LocalSocket self-probe connected path=" + sock.getAbsolutePath());
             try { s.close(); } catch (Throwable ignored) {}
         } catch (Throwable t) {
-            com.winlator.cmod.core.DiagLog.e("LudashiX11", "LocalSocket self-probe FAILED path=" + sock.getAbsolutePath(), t);
+            android.util.Log.e("LudashiX11", "LocalSocket self-probe FAILED path=" + sock.getAbsolutePath(), t);
         }
     }
     private synchronized void updateOptions() {
@@ -301,11 +298,11 @@ public final class NativeX11View extends XServerRendererView implements SurfaceH
                 surface.setFrameRate(requested, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
                 votedSurface = surface; votedRate = requested;
             } catch (IllegalArgumentException | IllegalStateException error) {
-                com.winlator.cmod.core.DiagLog.w("LudashiX11", "Surface refresh-rate vote failed: " + error);
+                android.util.Log.w("LudashiX11", "Surface refresh-rate vote failed: " + error);
             }
         }
         if (diagnosticsEnabled && (refresh != reportedRefresh || requested != reportedRequest)) {
-            com.winlator.cmod.core.DiagLog.i("LudashiX11", "X11Refresh active=" + refresh + " requested=" + requested
+            android.util.Log.i("LudashiX11", "X11Refresh active=" + refresh + " requested=" + requested
                     + " high_refresh=" + highRefreshRate);
             reportedRefresh = refresh; reportedRequest = requested;
         }
@@ -513,7 +510,6 @@ public final class NativeX11View extends XServerRendererView implements SurfaceH
     private static native boolean nativeStartupContent(long handle);
     private static native void nativeHudEnabled(long handle, boolean enabled);
     private static native String[] nativeHudSnapshot(long handle);
-    public static native void nativeSetLogFile(String path);
     private static native long nativeCreate(int width, int height, boolean validationEnabled,
             String driverPath, String libraryName, String nativeLibDir, int presentMode, boolean swapRB, int backend, int displayXFlags);
     private static native void nativeStart(long handle, String socket, String shm);

@@ -88,7 +88,6 @@ import com.winlator.cmod.core.WineRequestHandler;
 import com.winlator.cmod.core.WineStartMenuCreator;
 import com.winlator.cmod.core.WineThemeManager;
 import com.winlator.cmod.core.WineUtils;
-import com.winlator.cmod.core.WinlatorLogcatLogger;
 import com.winlator.cmod.inputcontrols.ControlsProfile;
 import com.winlator.cmod.inputcontrols.ExternalController;
 import com.winlator.cmod.inputcontrols.InputControlsManager;
@@ -199,7 +198,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private volatile boolean runtimeStatusProbeStopped;
     private Thread runtimeStatusProbeThread;
     private DebugDialog debugDialog;
-    private WinlatorLogcatLogger winlatorLogcatLogger;
     private String rendererLogPath;
     private KeyValueSet displayxConfig;
     public boolean performanceMode;
@@ -321,14 +319,13 @@ public class XServerDisplayActivity extends AppCompatActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        com.winlator.cmod.core.DiagLog.init(this);
         String diagVersion = "?";
         try {
             android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
             diagVersion = pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable ignored) {}
-        com.winlator.cmod.core.DiagLog.i("LudashiX11", "XServerDisplayActivity.onCreate pid=" + android.os.Process.myPid()
-                + " version=" + diagVersion + " diag=" + com.winlator.cmod.core.DiagLog.getPath());
+        android.util.Log.i("LudashiX11", "XServerDisplayActivity.onCreate pid=" + android.os.Process.myPid()
+                + " version=" + diagVersion + " diag=" + android.util.Log.getPath());
         AppUtils.hideSystemUI(this);
         AppUtils.keepScreenOn(this);
 
@@ -529,11 +526,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
         if (enableLogs || enableWinlatorLogs) LogView.setFilename(getExecutable());
         if (enableLogs) {
             ProcessHelper.addDebugCallback(debugDialog = new DebugDialog(this));
-        }
-        if (enableWinlatorLogs) {
-            winlatorLogcatLogger = new WinlatorLogcatLogger(LogView.getWinlatorLogFile(this));
-            winlatorLogcatLogger.start();
-            ProcessHelper.addDebugCallback(winlatorLogcatLogger);
         }
 
         graphicsDriver = container.getGraphicsDriver();
@@ -749,19 +741,19 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 synchronized (startupLock) {
                     if (exiting.get()) return;
                     try {
-                    com.winlator.cmod.core.DiagLog.i("LudashiX11", "background startup: setupWineSystemFiles begin");
+                    android.util.Log.i("LudashiX11", "background startup: setupWineSystemFiles begin");
                     setupWineSystemFiles();
                     try {
                         extractGraphicsDriverFiles();
                     } catch (IllegalStateException error) {
-                        com.winlator.cmod.core.DiagLog.e("OpenGLDriver", "Driver startup failed", error);
+                        android.util.Log.e("OpenGLDriver", "Driver startup failed", error);
                         runOnUiThread(() -> {
                             android.widget.Toast.makeText(this, error.getMessage(), android.widget.Toast.LENGTH_LONG).show();
                             exit();
                         });
                         return;
                     }
-                    com.winlator.cmod.core.DiagLog.i("LudashiX11", "background startup: setupXEnvironment begin");
+                    android.util.Log.i("LudashiX11", "background startup: setupXEnvironment begin");
                     changeWineAudioDriver();
                     applyGameRefreshRateUnlock();
                     try {
@@ -769,15 +761,15 @@ public class XServerDisplayActivity extends AppCompatActivity {
                     } catch (PackageManager.NameNotFoundException e) {
                         throw new RuntimeException(e);
                     } catch (IllegalStateException e) {
-                        com.winlator.cmod.core.DiagLog.e("LudashiX11", "Display startup failed", e);
+                        android.util.Log.e("LudashiX11", "Display startup failed", e);
                         runOnUiThread(() -> {
                             android.widget.Toast.makeText(this, e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
                             exit();
                         });
                     }
-                    com.winlator.cmod.core.DiagLog.i("LudashiX11", "background startup: setupXEnvironment finished");
+                    android.util.Log.i("LudashiX11", "background startup: setupXEnvironment finished");
                     } catch (Throwable fatal) {
-                        com.winlator.cmod.core.DiagLog.e("LudashiX11", "background startup crashed", fatal);
+                        android.util.Log.e("LudashiX11", "background startup crashed", fatal);
                         runOnUiThread(() -> {
                             android.widget.Toast.makeText(this, "Startup crashed: " + fatal, android.widget.Toast.LENGTH_LONG).show();
                         });
@@ -1091,11 +1083,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
         NotificationManagerCompat.from(this).cancel(NOTIFICATION_ID);
         runtimeStatusProbeStopped = true;
         if (runtimeStatusProbeThread != null) runtimeStatusProbeThread.interrupt();
-        if (winlatorLogcatLogger != null) {
-            ProcessHelper.removeDebugCallback(winlatorLogcatLogger);
-            winlatorLogcatLogger.stop();
-            winlatorLogcatLogger = null;
-        }
         if (taskManagerSidebar != null) taskManagerSidebar.stop();
         if (ownsPrefixLease && environment == null && container != null) {
             com.winlator.cmod.core.ContainerSessionGate.stop(container.id);

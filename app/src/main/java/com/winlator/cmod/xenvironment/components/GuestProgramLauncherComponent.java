@@ -253,11 +253,11 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             else
                 extractBox64Files();
             checkDependencies();
-            com.winlator.cmod.core.DiagLog.i("LudashiX11", "Launching guest program: wineType=" + (wineInfo != null ? wineInfo.type : "null")
+            android.util.Log.i("LudashiX11", "Launching guest program: wineType=" + (wineInfo != null ? wineInfo.type : "null")
                     + " arm64ec=" + (wineInfo != null && wineInfo.isArm64EC())
                     + " guest=" + guestExecutable + " shortcut=" + (shortcut != null ? shortcut.name : "null"));
             pid = execGuestProgram();
-            com.winlator.cmod.core.DiagLog.i("LudashiX11", "Guest program exec returned pid=" + pid);
+            android.util.Log.i("LudashiX11", "Guest program exec returned pid=" + pid);
         }
     }
 
@@ -389,7 +389,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             String abs = wx.getAbsolutePath();
             if (!seen.add(abs)) continue;
             String name = wx.getName();
-            com.winlator.cmod.core.DiagLog.i("LudashiX11", "patchWineX11: found " + abs);
+            android.util.Log.i("LudashiX11", "patchWineX11: found " + abs);
             if (name.equals("winex11.so")) {
                 // fd49-r23: offsets differ between proton builds; locate the .dynstr
                 // entries dynamically, fall back to the legacy fixed offsets.
@@ -411,10 +411,10 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             patchBinaryAscii(defaultLibX11, 0x2126a9L, "xcb_connect", "wcb_connect");
             patchBinaryAscii(defaultLibX11, 0x210666L, "getenv", "wetenv");
         } else {
-            com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchWineX11: default libX11 missing at " + defaultLibX11.getAbsolutePath());
+            android.util.Log.e("LudashiX11", "patchWineX11: default libX11 missing at " + defaultLibX11.getAbsolutePath());
         }
         if (winex11Files.isEmpty()) {
-            com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchWineX11: winex11.so not found under " + filesDir);
+            android.util.Log.e("LudashiX11", "patchWineX11: winex11.so not found under " + filesDir);
         }
     }
 
@@ -430,12 +430,12 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
 
     private void patchBinaryAscii(File f, long off, String oldStr, String newStr) {
         if (oldStr.length() != newStr.length()) {
-            com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchBinary: length mismatch " + oldStr + " -> " + newStr);
+            android.util.Log.e("LudashiX11", "patchBinary: length mismatch " + oldStr + " -> " + newStr);
             return;
         }
         try {
             if (!f.exists() || !f.canWrite()) {
-                com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchBinary: missing/unwritable " + f.getAbsolutePath());
+                android.util.Log.e("LudashiX11", "patchBinary: missing/unwritable " + f.getAbsolutePath());
                 return;
             }
             byte[] oldB = oldStr.getBytes("US-ASCII");
@@ -445,20 +445,20 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
                 raf.seek(off);
                 raf.readFully(buf);
                 if (java.util.Arrays.equals(buf, newB)) {
-                    com.winlator.cmod.core.DiagLog.i("LudashiX11", "patchBinary: already " + newStr);
+                    android.util.Log.i("LudashiX11", "patchBinary: already " + newStr);
                     return;
                 }
                 if (!java.util.Arrays.equals(buf, oldB)) {
-                    com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchBinary: unexpected bytes at 0x" + Long.toHexString(off)
+                    android.util.Log.e("LudashiX11", "patchBinary: unexpected bytes at 0x" + Long.toHexString(off)
                             + " expected=" + oldStr + " got=" + new String(buf, "US-ASCII"));
                     return;
                 }
                 raf.seek(off);
                 raf.write(newB);
-                com.winlator.cmod.core.DiagLog.i("LudashiX11", "patchBinary: " + oldStr + " -> " + newStr + " OK");
+                android.util.Log.i("LudashiX11", "patchBinary: " + oldStr + " -> " + newStr + " OK");
             }
         } catch (Throwable t) {
-            com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchBinary failed for " + oldStr, t);
+            android.util.Log.e("LudashiX11", "patchBinary failed for " + oldStr, t);
         }
     }
 
@@ -486,13 +486,13 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             }
             if (replaced > 0) {
                 java.nio.file.Files.write(f.toPath(), data);
-                com.winlator.cmod.core.DiagLog.i("LudashiX11", "patchBinaryAuto: " + oldStr + " -> " + newStr
+                android.util.Log.i("LudashiX11", "patchBinaryAuto: " + oldStr + " -> " + newStr
                         + " OK (" + replaced + " at 0x" + Long.toHexString(lastOff) + ", " + f.getName() + ")");
                 return true;
             }
-            com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchBinaryAuto: " + oldStr + " not found in " + f.getAbsolutePath());
+            android.util.Log.e("LudashiX11", "patchBinaryAuto: " + oldStr + " not found in " + f.getAbsolutePath());
         } catch (Throwable t) {
-            com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchBinaryAuto failed for " + oldStr, t);
+            android.util.Log.e("LudashiX11", "patchBinaryAuto failed for " + oldStr, t);
         }
         return false;
     }
@@ -505,7 +505,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         try {
             File f = new File(rootDir, "usr/lib/libxcb.so.1.1.0");
             if (!f.exists() || !f.canWrite()) {
-                com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchLibxcb: missing/unwritable " + f.getAbsolutePath());
+                android.util.Log.e("LudashiX11", "patchLibxcb: missing/unwritable " + f.getAbsolutePath());
                 return;
             }
             byte[] oldName = "connect\0".getBytes("US-ASCII");
@@ -517,19 +517,19 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
                 raf.readFully(buf);
                 String cur = new String(buf, "US-ASCII");
                 if (java.util.Arrays.equals(buf, newName)) {
-                    com.winlator.cmod.core.DiagLog.i("LudashiX11", "patchLibxcb: already patched");
+                    android.util.Log.i("LudashiX11", "patchLibxcb: already patched");
                     return;
                 }
                 if (!java.util.Arrays.equals(buf, oldName)) {
-                    com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchLibxcb: unexpected bytes at 0x" + Long.toHexString(off) + ": " + cur);
+                    android.util.Log.e("LudashiX11", "patchLibxcb: unexpected bytes at 0x" + Long.toHexString(off) + ": " + cur);
                     return;
                 }
                 raf.seek(off);
                 raf.write(newName);
-                com.winlator.cmod.core.DiagLog.i("LudashiX11", "patchLibxcb: connect -> wconnec OK");
+                android.util.Log.i("LudashiX11", "patchLibxcb: connect -> wconnec OK");
             }
         } catch (Throwable t) {
-            com.winlator.cmod.core.DiagLog.e("LudashiX11", "patchLibxcb failed", t);
+            android.util.Log.e("LudashiX11", "patchLibxcb failed", t);
         }
     }
 
@@ -550,16 +550,16 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
                     String have = new String(java.nio.file.Files.readAllBytes(stamp.toPath()), "US-ASCII").trim();
                     if (wanted.equals(have)) return;
                 }
-                com.winlator.cmod.core.DiagLog.i("GuestLauncher", "refreshBundledProton: extracting bundled proton (" + wanted + ")");
+                android.util.Log.i("GuestLauncher", "refreshBundledProton: extracting bundled proton (" + wanted + ")");
                 FileUtils.delete(protonDir);
                 protonDir.mkdirs();
                 boolean ok = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, context,
                         "proton-11.0-7-arm64ec.tar.zst", protonDir);
-                com.winlator.cmod.core.DiagLog.i("GuestLauncher", "refreshBundledProton: extract=" + ok + " bin=" + new File(protonDir, "bin/wine").exists());
+                android.util.Log.i("GuestLauncher", "refreshBundledProton: extract=" + ok + " bin=" + new File(protonDir, "bin/wine").exists());
                 if (ok) FileUtils.writeString(stamp, wanted + "\n");
             }
         } catch (Throwable t) {
-            com.winlator.cmod.core.DiagLog.e("GuestLauncher", "refreshBundledProton failed", t);
+            android.util.Log.e("GuestLauncher", "refreshBundledProton failed", t);
         }
     }
 
@@ -808,32 +808,18 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         // userspace ntsync in wineserver and clients while we pinpoint the failure.
         execEnvVars.put("PROTON_NO_NTSYNC", "1");
 
-        // fd49-r5: force Wine diagnostics on (container defaults may carry WINEDEBUG=-all,
-        // which hid the winex11 / XOpenDisplay failure from fd49-r3's run).
-        String previousWineDebug = execEnvVars.get("WINEDEBUG");
-        // fd49-r36: stop forcing err+all/+seh etc. The forced +seh made every FEX SIGBUS
-        // emit a trace line per fault; the tee'd stderr reader filled the 64KB pipe and
-        // blocked the game in write(2). Default to silent (-all) and only honor the user's
-        // explicit "Wine debug channels" selection from Settings.
-        String uiWineDebug = "-all";
-        if (previousWineDebug != null) {
-            String v = previousWineDebug.trim();
-            if (!v.isEmpty()) uiWineDebug = v;
-        }
-        execEnvVars.put("WINEDEBUG", uiWineDebug);
-        // fd49-r6: let libapi28compat write Wine-process probes (DISPLAY/TMPDIR/connect/XOpenDisplay) here.
-        execEnvVars.put("WL_DIAG_FILE", com.winlator.cmod.core.DiagLog.getPath());
+        // fd49-r37: Wine debug logging is disabled unconditionally. Earlier diagnostic
+        // builds forced +seh etc, flooding stderr/logcat and filling device storage.
+        execEnvVars.put("WINEDEBUG", "-all");
         patchLibxcbConnectSymbol(rootDir);
         patchLibX11XcbImports(rootDir);
         patchWineX11Imports(rootDir);
-        com.winlator.cmod.core.DiagLog.i("LudashiX11", "Guest command: " + command);
-        com.winlator.cmod.core.DiagLog.i("LudashiX11", "Guest env: DISPLAY=" + execEnvVars.get("DISPLAY")
+        android.util.Log.i("LudashiX11", "Guest command: " + command);
+        android.util.Log.i("LudashiX11", "Guest env: DISPLAY=" + execEnvVars.get("DISPLAY")
                 + " WINEPREFIX=" + execEnvVars.get("WINEPREFIX")
-                + " previousWINEDEBUG=" + previousWineDebug
                 + " WINEDEBUG=" + execEnvVars.get("WINEDEBUG")
                 + " TMPDIR=" + execEnvVars.get("TMPDIR")
                 + " LD_LIBRARY_PATH=" + execEnvVars.get("LD_LIBRARY_PATH")
-                + " WL_DIAG_FILE=" + execEnvVars.get("WL_DIAG_FILE")
                 + " WINLOADER=" + execEnvVars.get("WINLOADER")
                 + " PROTON_NO_NTSYNC=" + execEnvVars.get("PROTON_NO_NTSYNC")
                 + " WINE_FORCE_SSBS=" + execEnvVars.get("WINE_FORCE_SSBS")
@@ -844,22 +830,22 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             File xsock = new File(xdir, "X0");
             File x11lib = new File(rootDir, "usr/lib/libX11.so");
             File xlibProc = new File("/proc/net/unix");
-            com.winlator.cmod.core.DiagLog.i("LudashiX11", "X11 paths: rootDir=" + rootDir.getAbsolutePath()
+            android.util.Log.i("LudashiX11", "X11 paths: rootDir=" + rootDir.getAbsolutePath()
                     + " xdir=" + xdir.getAbsolutePath() + " dirExists=" + xdir.exists()
                     + " sockExists=" + xsock.exists() + " sockLen=" + xsock.length()
                     + " libX11=" + x11lib.exists() + " /proc/net/unix=" + xlibProc.canRead());
         } catch (Throwable t) {
-            com.winlator.cmod.core.DiagLog.e("LudashiX11", "X11 paths check failed", t);
+            android.util.Log.e("LudashiX11", "X11 paths check failed", t);
         }
         int launchedPid = ProcessHelper.exec(command, execEnvVars.toStringArray(), rootDir, (status) -> {
             synchronized (lock) {
                 pid = -1;
             }
-            com.winlator.cmod.core.DiagLog.i("LudashiX11", "guest program exited status=" + status);
+            android.util.Log.i("LudashiX11", "guest program exited status=" + status);
             if (terminationCallback != null)
                 terminationCallback.call(status);
         });
-        com.winlator.cmod.core.DiagLog.i("LudashiX11", "guest program launched pid=" + launchedPid);
+        android.util.Log.i("LudashiX11", "guest program launched pid=" + launchedPid);
         return launchedPid;
     }
 

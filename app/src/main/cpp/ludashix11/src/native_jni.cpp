@@ -73,13 +73,6 @@ struct WindowListener {
 };
 }
 #define JNI_NAME(name) Java_com_winlator_cmod_widget_NativeX11View_##name
-extern "C" JNIEXPORT void JNICALL JNI_NAME(nativeSetLogFile)(JNIEnv* env, jclass, jstring path) {
-    JavaString value(env, path);
-    if (value.text) {
-        ludashi::diag::SetLogFile(value.text);
-        ludashi::diag::Write("I", "nativeSetLogFile attached path=%s", value.text);
-    }
-}
 extern "C" JNIEXPORT void JNICALL JNI_NAME(nativeWindowListener)(JNIEnv* env, jclass, jlong handle, jobject view) {
     auto server = session(handle); if (!server) return;
     auto listener = std::make_shared<WindowListener>();
