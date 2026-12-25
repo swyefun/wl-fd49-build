@@ -325,7 +325,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
             diagVersion = pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable ignored) {}
         android.util.Log.i("LudashiX11", "XServerDisplayActivity.onCreate pid=" + android.os.Process.myPid()
-                + " version=" + diagVersion + " diag=" + android.util.Log.getPath());
+                + " version=" + diagVersion);
         AppUtils.hideSystemUI(this);
         AppUtils.keepScreenOn(this);
 
