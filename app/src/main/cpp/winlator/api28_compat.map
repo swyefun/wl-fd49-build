@@ -4,10 +4,6 @@ LIBC {
     wconnec;
     XOpenDisplay;
     wetenv;
-    sigaction;
-    signal;
-    exit;
-    _exit;
 };
 
 LIBC_P {
